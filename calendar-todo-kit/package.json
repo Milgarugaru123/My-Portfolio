@@ -1,0 +1,8 @@
+{
+  "name": "calendar-todo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check/check.mjs"
+  }
+}

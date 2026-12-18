@@ -3,7 +3,7 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
-export const dbName = ``;
+export const dbName = `todos`;
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
