@@ -8,34 +8,37 @@ app.use(express.json());
 
 const endApp = async (req, res) => {
   const { data, errcode, message, success } = req;
+  res.set(`content-type`, `application/json; charset=utf-8`);
   if (success) {
-    res.set(`content-type`, `application/json; charset=utf-8`);
     res.json({ data });
   } else {
     const fields = ``;
-    res.set(`content-type`, `application/json; charset=utf-8`);
     res.json({ error: { code: errcode, message, fields } });
   }
 };
 
 app.get(
-  `/`,
-  async (req, res, next) => {
-    const html = await fs.readFile(`./calendar.html`, `utf-8`);
-    if (html) {
-      res.set(`content-type`, `text/html; charset=utf-8`);
-      res.send(html);
-    } else {
-      req.message = `아무튼 실패`;
-      req.success = false;
-      next();
-    }
+  `/api`,
+  (req, res, next) => {
+    req.data = `API HOME`;
+    req.success = true;
+    next();
   },
   endApp,
 );
 
 app.get(
-  `/:data`,
+  `/api/users`,
+  async (req, res, next) => {
+    req.data = 1;
+    req.success = true;
+    next();
+  },
+  endApp,
+);
+
+app.get(
+  `/api/users/:data`,
   async (req, res, next) => {
     const { data } = req.params;
     req.data = data;

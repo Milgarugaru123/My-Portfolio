@@ -1,11 +1,12 @@
 "use client";
 
-import { getMonthGrid, todayString } from "@/lib/calendar";
+import { DayCell, getMonthGrid, shiftMonth, todayString } from "@/lib/calendar";
 import { useEffect, useState } from "react";
+import CalendarDate, { TTodoFin } from "./CalendarDate";
 
 const WEEKDAYS = [`일`, `월`, `화`, `수`, `목`, `금`, `토`];
 
-const list = Array(42)
+const list: TTodoFin[] = Array(42)
   .fill(0)
   .map((x, i) => {
     const total = i % 3;
@@ -13,34 +14,72 @@ const list = Array(42)
       return (x = { total, finished: Math.floor(i / 2) % (total + 1) });
     else return (x = { total, finished: undefined });
   });
-console.log(list);
 
-const Calendar = () => {
+type TCal = { func: Function };
+
+const Calendar = ({ func }: TCal) => {
   const [today, setToday] = useState<string>(``);
-  const [calGrid, setCalGrid] = useState(getMonthGrid(2026, 12));
+  const [curDate, setCurDate] = useState<{ year: number; month: number }>({
+    year: 0,
+    month: 0,
+  });
+  const [calGrid, setCalGrid] = useState<DayCell[]>(
+    getMonthGrid(curDate.year, curDate.month),
+  );
   const [isSelected, setIsSelected] = useState<string>(``);
 
   useEffect(() => {
-    setToday((prev) => {
-      return todayString();
-    });
+    setToday((prev) => (prev = todayString()));
   }, []);
+
+  useEffect(() => {
+    setIsSelected((prev) => (prev = today));
+    setCurDate(
+      (prev) =>
+        (prev = { year: +today.slice(0, 4), month: +today.slice(5, 7) }),
+    );
+  }, [today]);
+
+  useEffect(() => {
+    setCalGrid((prev) => (prev = getMonthGrid(curDate.year, curDate.month)));
+  }, [curDate]);
+
+  useEffect(() => {
+    func(isSelected);
+  }, [isSelected]);
 
   return (
     <>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xl font-bold tracking-tight">YYYY년 MM월</h2>
+        <h2 className="text-xl font-bold tracking-tight">
+          {curDate.year}년 {curDate.month}월
+        </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
             aria-label="이전 달"
             className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100"
+            onClick={() => {
+              setCurDate(
+                (prev) => (prev = shiftMonth(prev.year, prev.month, -1)),
+              );
+            }}
           >
             ‹
           </button>
           <button
             type="button"
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50"
+            onClick={() => {
+              setIsSelected((prev) => (prev = today));
+              setCurDate(
+                (prev) =>
+                  (prev = {
+                    year: +today.slice(0, 4),
+                    month: +today.slice(5, 7),
+                  }),
+              );
+            }}
           >
             오늘
           </button>
@@ -48,6 +87,11 @@ const Calendar = () => {
             type="button"
             aria-label="다음 달"
             className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100"
+            onClick={() => {
+              setCurDate(
+                (prev) => (prev = shiftMonth(prev.year, prev.month, 1)),
+              );
+            }}
           >
             ›
           </button>
@@ -67,50 +111,21 @@ const Calendar = () => {
         })}
       </div>
 
-      {/* 칸 42개 = getMonthGrid(2026, 12). 칸 모양은 여섯 가지뿐이다:
-           ① 앞뒤 달(흐림)  ② 보통  ③ 일 · 토 글자색  ④ 오늘(주황 동그라미)  ⑤ 고른 날(검정)  ⑥ 숫자 뱃지 — 보통 회색, 다 끝낸 날 초록 */}
       <div className="grid grid-cols-7 gap-1">
         {calGrid.map((grid, i) => {
           return (
-            <button
+            <CalendarDate
               key={grid.date}
-              type="button"
-              className={`flex h-14 flex-col items-center gap-1 rounded-xl pt-1.5 ${grid.inMonth ? `hover:bg-stone-100` : `text-stone-300 hover:bg-stone-50`} sm:h-20`}
-              onClick={() => {
-                setIsSelected((prev) => (prev = grid.date));
+              grid={grid}
+              today={today}
+              todoFin={list[i]}
+              selFunc={() => {
+                if (grid.inMonth) setIsSelected((prev) => (prev = grid.date));
               }}
-            >
-              <span
-                className={`grid size-7 place-items-center rounded-full text-sm ${grid.inMonth ? (grid.date == today ? `bg-orange-500 font-bold text-white` : grid.weekday === 0 ? `text-rose-500` : grid.weekday === 6 ? `text-sky-600` : ``) : grid.date == today ? `bg-orange-300 font-bold text-white` : ``}`}
-              >
-                {grid.day}
-              </span>
-              {grid.inMonth && list[i].total ? (
-                <span
-                  className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${list[i].total === list[i].finished ? `bg-emerald-100 text-emerald-700` : `bg-stone-100 text-stone-600`}`}
-                >
-                  {list[i].finished}/{list[i].total}
-                </span>
-              ) : (
-                <></>
-              )}
-            </button>
+              selDate={isSelected}
+            />
           );
         })}
-
-        {/* ⑤ 고른 날 */}
-        <button
-          type="button"
-          aria-pressed="true"
-          className="flex h-14 flex-col items-center gap-1 rounded-xl bg-stone-900 pt-1.5 text-white sm:h-20"
-        >
-          <span className="grid size-7 place-items-center rounded-full text-sm font-bold">
-            18
-          </span>
-          <span className="rounded-full bg-white/15 px-1.5 text-[11px] font-semibold tabular-nums text-white">
-            1/3
-          </span>
-        </button>
       </div>
 
       {/* 범례 */}

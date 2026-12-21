@@ -1,6 +1,15 @@
+"use client";
+
+import Loggedin from "@/src/Loggedin";
+import Login from "@/src/Login";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const Header = () => {
+  const [isLoggedin, setIsLoggedIn] = useState<boolean>(false);
+  const router = useRouter();
+
   return (
     <>
       <header
@@ -19,7 +28,23 @@ const Header = () => {
               Todo w/ 달력
             </div>
           </Link>
-          <div className={`h-fit flex items-center`}>login</div>
+          <div className={`w-1/2 h-fit text-sm flex justify-end gap-x-3`}>
+            {isLoggedin ? (
+              <Loggedin
+                func={() => {
+                  setIsLoggedIn((prev) => (prev = false));
+                }}
+              />
+            ) : (
+              <Login
+                func={() => {
+                  setIsLoggedIn((prev) => (prev = true));
+                  router.push(`/`);
+                  router.refresh();
+                }}
+              />
+            )}
+          </div>
         </nav>
       </header>
     </>

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Btn from "./Btn";
 
-type TTodo = {
+export type TTodo = {
   id: number;
   todo: string;
   chk: boolean;
-  delFunc: Function;
+  delFunc?: Function;
 };
 
 const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
