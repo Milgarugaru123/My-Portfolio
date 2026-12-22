@@ -1,38 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Todo, { TTodo } from "./Todo";
 
-const test: TTodo[] = [
-  { id: 1, todo: `test`, chk: false },
-  { id: 2, todo: `test2`, chk: false },
-  { id: 3, todo: `test4`, chk: false },
-  { id: 4, todo: `test10`, chk: true },
-  { id: 5, todo: `안녕 나는 밥이야`, chk: false },
-];
+type TTodos = { isUpdated: boolean; todos: TTodo[]; upFunc: Function };
 
-const Todos = () => {
-  const [newTest, setNewTest] = useState<TTodo[]>(test);
+const Todos = ({ isUpdated, todos, upFunc }: TTodos) => {
+  const [todoList, setTodoList] = useState<TTodo[]>(todos);
+
+  useEffect(() => {
+    setTodoList((prev) => (prev = todos));
+  }, [todos]);
+  // console.log(todoList);
 
   return (
     <ul className={`divide-y divide-stone-100 flex flex-col gap-y-2 mt-2`}>
-      {newTest.length ? (
-        newTest.map((todo) => {
+      {todoList.length ? (
+        todoList.map((todo) => {
           return (
             <li key={todo.id} className={`flex items-center gap-x-2 py-3`}>
               <Todo
+                isUpdated={isUpdated}
                 id={todo.id}
                 todo={todo.todo}
                 chk={todo.chk}
-                delFunc={(id: number) => {
-                  setNewTest((prev) =>
-                    prev
-                      .map((x) => {
-                        if (x.id === id) return null;
-                        else return x;
-                      })
-                      .filter((x) => x !== null),
-                  );
+                upFunc={() => {
+                  upFunc();
                 }}
               />
             </li>
@@ -40,15 +33,17 @@ const Todos = () => {
         })
       ) : (
         <>
-          <div className={`py-8 text-center`}>
+          <div
+            className={`w-full aspect-square py-8 flex flex-col justify-center items-center`}
+          >
             <div
-              className={`mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-stone-100 text-xl`}
+              className={`mb-3 grid size-12 place-items-center rounded-2xl bg-stone-100 text-xl`}
             >
               🗓️
             </div>
             <p className={`font-semibold`}>이날은 할 일이 없어요</p>
             <p className={`mt-1 text-sm text-stone-500`}>
-              위 칸에 적고 '추가' 버튼을 눌러요
+              위 칸에 할 일을 적고 '추가' 버튼을 눌러요
             </p>
           </div>
         </>

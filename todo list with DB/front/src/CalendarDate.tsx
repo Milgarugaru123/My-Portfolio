@@ -1,16 +1,48 @@
-import { DayCell } from "@/lib/calendar";
+"use client";
 
-export type TTodoFin = { total: number; finished: number | undefined };
+import { DayCell } from "@/lib/calendar";
+import { useEffect, useState } from "react";
+
+export type TTodoFin = { total: number; finished: number };
 
 type TCalDate = {
+  isUpdated: boolean;
   grid: DayCell;
   today: string;
-  todoFin: TTodoFin;
   selFunc: Function;
   selDate: string;
 };
 
-const CalendarDate = ({ grid, today, todoFin, selFunc, selDate }: TCalDate) => {
+const CalendarDate = ({
+  isUpdated,
+  grid,
+  today,
+  selFunc,
+  selDate,
+}: TCalDate) => {
+  const [todoFin, setTodoFin] = useState<TTodoFin>({ total: 0, finished: 0 });
+
+  useEffect(() => {
+    const fetchTodos = async () => {
+      const userId = 1; //임시
+      const data = await fetch(
+        `http://localhost:3001/api/todolists/${userId}/${grid.date}`,
+        {
+          credentials: "include",
+        },
+      )
+        .then((res) => res.json())
+        .then((res) => res.data);
+      setTodoFin((prev: TTodoFin) => {
+        return (prev = {
+          total: data.length,
+          finished: data.filter((x: any) => x.isdone).length,
+        });
+      });
+    };
+    fetchTodos();
+  }, [isUpdated]);
+
   return (
     <button
       type="button"

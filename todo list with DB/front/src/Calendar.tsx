@@ -2,22 +2,13 @@
 
 import { DayCell, getMonthGrid, shiftMonth, todayString } from "@/lib/calendar";
 import { useEffect, useState } from "react";
-import CalendarDate, { TTodoFin } from "./CalendarDate";
+import CalendarDate from "./CalendarDate";
 
 const WEEKDAYS = [`일`, `월`, `화`, `수`, `목`, `금`, `토`];
 
-const list: TTodoFin[] = Array(42)
-  .fill(0)
-  .map((x, i) => {
-    const total = i % 3;
-    if (total)
-      return (x = { total, finished: Math.floor(i / 2) % (total + 1) });
-    else return (x = { total, finished: undefined });
-  });
+type TCal = { isUpdated: boolean; func: Function };
 
-type TCal = { func: Function };
-
-const Calendar = ({ func }: TCal) => {
+const Calendar = ({ isUpdated, func }: TCal) => {
   const [today, setToday] = useState<string>(``);
   const [curDate, setCurDate] = useState<{ year: number; month: number }>({
     year: 0,
@@ -115,10 +106,10 @@ const Calendar = ({ func }: TCal) => {
         {calGrid.map((grid, i) => {
           return (
             <CalendarDate
+              isUpdated={isUpdated}
               key={grid.date}
               grid={grid}
               today={today}
-              todoFin={list[i]}
               selFunc={() => {
                 if (grid.inMonth) setIsSelected((prev) => (prev = grid.date));
               }}

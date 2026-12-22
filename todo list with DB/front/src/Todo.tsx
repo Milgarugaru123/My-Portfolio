@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Btn from "./Btn";
 
 export type TTodo = {
+  isUpdated: boolean;
   id: number;
   todo: string;
   chk: boolean;
-  delFunc?: Function;
+  upFunc: Function;
 };
 
-const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
+const Todo = ({ isUpdated, id, todo, chk, upFunc }: TTodo) => {
   const [isDone, setIsDone] = useState<boolean>(chk);
   const [isFixing, setIsFixing] = useState<boolean>(false);
   const [todoFixed, setTodoFixed] = useState<string>(todo);
@@ -19,10 +20,16 @@ const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
     <>
       <input
         type="checkbox"
-        checked={isDone}
+        // checked={isDone}
         className="size-5 shrink-0 cursor-pointer accent-emerald-600"
-        onChange={() => {
+        onChange={async (e) => {
           setIsDone((prev) => (prev = !prev));
+          await fetch(`http://localhost:3001/api/todolists/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chk: e.target.checked }),
+          });
+          upFunc();
         }}
       />
       <input
@@ -36,8 +43,15 @@ const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
       <div className={`h-8 flex-3 flex gap-x-2`}>
         <Btn
           desc={`저장`}
-          func={() => {
+          func={async () => {
             setIsFixing((prev) => (prev = false));
+            await fetch(
+              `http://localhost:3001/api/todolists/${id}/${todoFixed}`,
+              {
+                method: "PATCH",
+              },
+            );
+            upFunc();
           }}
         />
         <Btn
@@ -57,8 +71,14 @@ const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
           type="checkbox"
           checked={isDone}
           className="size-5 shrink-0 cursor-pointer accent-emerald-600"
-          onChange={() => {
+          onChange={async (e) => {
             setIsDone((prev) => (prev = !prev));
+            await fetch(`http://localhost:3001/api/todolists/${id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chk: e.target.checked }),
+            });
+            upFunc();
           }}
         />
         <span
@@ -81,8 +101,11 @@ const Todo = ({ id, todo, chk, delFunc }: TTodo) => {
         type="button"
         aria-label="지우기"
         className="grid size-8 shrink-0 place-items-center rounded-lg text-stone-400 hover:bg-rose-50 hover:text-rose-600"
-        onClick={() => {
-          delFunc(id);
+        onClick={async () => {
+          await fetch(`http://localhost:3001/api/todolists/${id}`, {
+            method: "DELETE",
+          });
+          upFunc();
         }}
       >
         ✕
