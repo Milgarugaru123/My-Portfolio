@@ -1,26 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Btn from "./Btn";
 
 export type TTodo = {
-  isUpdated: boolean;
   id: number;
   todo: string;
   chk: boolean;
   upFunc: Function;
+  isInFetch: boolean;
 };
 
-const Todo = ({ isUpdated, id, todo, chk, upFunc }: TTodo) => {
+const Todo = ({ id, todo, chk, upFunc, isInFetch }: TTodo) => {
   const [isDone, setIsDone] = useState<boolean>(chk);
   const [isFixing, setIsFixing] = useState<boolean>(false);
   const [todoFixed, setTodoFixed] = useState<string>(todo);
 
-  return isFixing ? (
+  return isInFetch ? (
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6">
+      <p className="mb-2 text-xs font-semibold text-stone-400">불러오는 중</p>
+      <ul className="animate-pulse divide-y divide-stone-100" aria-busy="true">
+        <li className="flex items-center gap-3 py-3">
+          <span className="size-5 rounded bg-stone-200"></span>
+          <span className="h-4 w-2/3 rounded bg-stone-200"></span>
+        </li>
+        <li className="flex items-center gap-3 py-3">
+          <span className="size-5 rounded bg-stone-200"></span>
+          <span className="h-4 w-1/2 rounded bg-stone-200"></span>
+        </li>
+        <li className="flex items-center gap-3 py-3">
+          <span className="size-5 rounded bg-stone-200"></span>
+          <span className="h-4 w-3/4 rounded bg-stone-200"></span>
+        </li>
+      </ul>
+    </div>
+  ) : isFixing ? (
     <>
       <input
         type="checkbox"
-        // checked={isDone}
+        checked={isDone}
         className="size-5 shrink-0 cursor-pointer accent-emerald-600"
         onChange={async (e) => {
           setIsDone((prev) => (prev = !prev));
@@ -82,7 +100,7 @@ const Todo = ({ isUpdated, id, todo, chk, upFunc }: TTodo) => {
           }}
         />
         <span
-          className={`truncate ${isDone ? `text-stone-400 line-through` : ``}`}
+          className={`truncate text-wrap ${isDone ? `text-stone-400 line-through` : ``}`}
         >
           {todo}
         </span>

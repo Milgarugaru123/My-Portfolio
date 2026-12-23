@@ -53,7 +53,7 @@ const TodoBoard = ({ isUpdated, date, upFunc }: TTodoBoard) => {
         <div className={`text-xl font-bold tracking-tight`}>
           {date ? dayTitle(date) : `○월 ○일 ○요일`}
         </div>
-        <div className={`mt-1 text-sm text-stone-500`}>
+        <div className={`mt-1 text-sm text-stone-500 pointer-events-none`}>
           {date
             ? todoFin.total
               ? todoFin.total === todoFin.finished
@@ -99,7 +99,6 @@ const TodoBoard = ({ isUpdated, date, upFunc }: TTodoBoard) => {
         <></>
       )}
       <Todos
-        isUpdated={isUpdated}
         todos={todoList}
         upFunc={() => {
           upFunc();

@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import Todo, { TTodo } from "./Todo";
 
-type TTodos = { isUpdated: boolean; todos: TTodo[]; upFunc: Function };
+type TTodos = { todos: TTodo[]; upFunc: Function };
 
-const Todos = ({ isUpdated, todos, upFunc }: TTodos) => {
+const Todos = ({ todos, upFunc }: TTodos) => {
   const [todoList, setTodoList] = useState<TTodo[]>(todos);
+  const [isInFetch, setIsInFetch] = useState<boolean>(true);
 
   useEffect(() => {
     setTodoList((prev) => (prev = todos));
+    setIsInFetch((prev) => (prev = false));
   }, [todos]);
   // console.log(todoList);
 
@@ -20,13 +22,13 @@ const Todos = ({ isUpdated, todos, upFunc }: TTodos) => {
           return (
             <li key={todo.id} className={`flex items-center gap-x-2 py-3`}>
               <Todo
-                isUpdated={isUpdated}
                 id={todo.id}
                 todo={todo.todo}
                 chk={todo.chk}
                 upFunc={() => {
                   upFunc();
                 }}
+                isInFetch={isInFetch}
               />
             </li>
           );

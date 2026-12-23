@@ -49,7 +49,7 @@ const Calendar = ({ isUpdated, func }: TCal) => {
           <button
             type="button"
             aria-label="이전 달"
-            className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100"
+            className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100 cursor-pointer"
             onClick={() => {
               setCurDate(
                 (prev) => (prev = shiftMonth(prev.year, prev.month, -1)),
@@ -60,7 +60,7 @@ const Calendar = ({ isUpdated, func }: TCal) => {
           </button>
           <button
             type="button"
-            className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50 cursor-pointer"
             onClick={() => {
               setIsSelected((prev) => (prev = today));
               setCurDate(
@@ -77,7 +77,7 @@ const Calendar = ({ isUpdated, func }: TCal) => {
           <button
             type="button"
             aria-label="다음 달"
-            className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100"
+            className="grid size-9 place-items-center rounded-lg text-xl text-stone-500 hover:bg-stone-100 cursor-pointer"
             onClick={() => {
               setCurDate(
                 (prev) => (prev = shiftMonth(prev.year, prev.month, 1)),
@@ -94,7 +94,7 @@ const Calendar = ({ isUpdated, func }: TCal) => {
           return (
             <div
               key={week}
-              className={`py-2 ${week == `일` ? `text-rose-500` : week == `토` ? `text-sky-600` : ``}`}
+              className={`py-2 ${week == `일` ? `text-rose-500` : week == `토` ? `text-sky-600` : ``} pointer-events-none`}
             >
               {week}
             </div>

@@ -46,7 +46,7 @@ const CalendarDate = ({
   return (
     <button
       type="button"
-      className={`flex h-14 flex-col items-center gap-1 rounded-xl pt-1.5 ${grid.inMonth ? (grid.date == selDate ? `bg-stone-900  text-white` : `hover:bg-stone-100`) : `text-stone-300 hover:bg-stone-50`} sm:h-20`}
+      className={`flex h-14 flex-col items-center gap-1 rounded-xl pt-1.5 ${grid.inMonth ? (grid.date == selDate ? `bg-stone-900  text-white` : `hover:bg-stone-100 cursor-pointer`) : `text-stone-300 hover:bg-stone-50`} sm:h-20`}
       onClick={() => {
         selFunc();
       }}
